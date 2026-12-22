@@ -5,4 +5,4 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "daily-tracker"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "4ff04f11-e237-44fd-a6f4-15ec493a406a"

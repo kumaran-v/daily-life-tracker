@@ -319,7 +319,7 @@ $("today").onclick=()=>{sel=new Date();sel.setHours(12,0,0,0);render()};
 render();
 
 /* Cloudflare sync (GitHub site). Data lives in a Cloudflare D1 database under a private sync code. */
-const SYNC_URL="REPLACE_WITH_WORKER_URL";
+const SYNC_URL="https://daily-tracker-sync.kumaran-v.workers.dev";
 const onClaude=!!window.claude;
 let code="",pushT=0,pulling=false;
 try{code=localStorage.getItem("dlt-code")||""}catch(e){}
