@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily life tracker</title>
-<meta name="claude:search" content="A personal daily habit and protein tracker with an animated sunrise sky that rises as you finish the day. Tick off morning routine items and protein meals; completed items strike through with a burst of confetti. Shows progress rings for the day, protein, week and month, an animated weekly bar chart and a monthly calendar heatmap, like a habit-streak app.">
+<meta name="claude:search" content="A personal daily habit and protein tracker with an animated sunrise sky that rises as you finish the day. Tick off morning routine, workout (push-ups, skipping) and protein meals; completed items strike through with a burst of confetti. Shows progress rings for the day, protein, week and month, an animated weekly bar chart and a monthly calendar heatmap, like a habit-streak app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -114,7 +114,7 @@ form button{background:linear-gradient(90deg,var(--vio),#a24bff);color:#fff}
 <div class="sun" id="sun" aria-hidden="true"></div>
 <div class="w">
 <h1>Daily life tracker</h1>
-<p>Routine, gym and 100 g of protein a day. The sun rises as you finish your day.</p>
+<p>Routine, gym, push-ups, skipping and 100 g of protein a day. The sun rises as you finish your day.</p>
 <div class="nav">
 <button id="prev" aria-label="Previous day">&larr;</button>
 <span id="dlabel"></span>
@@ -169,6 +169,8 @@ const DEFAULT=[
 {id:"wake",g:"Morning routine",t:"5:30–6:00 AM",x:"Wake up by 5:30 or 6:00 AM"},
 {id:"walk",g:"Morning routine",t:"6:30 AM",x:"Morning walk"},
 {id:"gym",g:"Morning routine",t:"8:30 AM",x:"Gym"},
+{id:"pushups",g:"Workout",t:"Daily",x:"100 push-ups"},
+{id:"skips",g:"Workout",t:"Daily",x:"1000 skipping"},
 {id:"whey",g:"Protein · 100 g",t:"Morning",x:"1 scoop whey protein",p:24},
 {id:"eggs",g:"Protein · 100 g",t:"Morning",x:"3 eggs",p:18},
 {id:"lunch",g:"Protein · 100 g",t:"Lunch",x:"Dal / rajma / chana + 1 cup curd",p:17},
@@ -176,7 +178,7 @@ const DEFAULT=[
 {id:"dinner",g:"Protein · 100 g",t:"Dinner",x:"100 g paneer or 50 g soya chunks or tofu",p:18},
 {id:"water",g:"Protein · 100 g",t:"All day",x:"3 litres of water"}
 ];
-const COLORS={"Morning routine":"#6d4aff","Protein · 100 g":"#ff6a2b","My tasks":"#18b27a"};
+const COLORS={"Morning routine":"#6d4aff","Workout":"#e0115f","Protein · 100 g":"#ff6a2b","My tasks":"#18b27a"};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -187,9 +189,13 @@ sel.setHours(12,0,0,0);
 const LS="dlt-v1";
 // v2: drop "Start work", add AM to routine times
 const FIX={wake:"5:30–6:00 AM",walk:"6:30 AM",gym:"8:30 AM"};
-const migrate=a=>a.filter(t=>t.id!=="work").map(t=>FIX[t.id]&&!/AM|PM/i.test(t.t)?{...t,t:FIX[t.id]}:{...t});
-try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){days=s.days||{};if(s.tasks)tasks=migrate(s.tasks)}}catch(e){}
-const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({days,tasks}))}catch(e){}};
+// v3: add push-ups and skipping once (a later removal sticks)
+const TV=3,ADDED=["pushups","skips"];
+const migrate=(a,v)=>{let r=a.filter(t=>t.id!=="work").map(t=>FIX[t.id]&&!/AM|PM/i.test(t.t)?{...t,t:FIX[t.id]}:{...t});
+  if((v|0)<3){const at=r.findIndex(t=>t.id==="gym")+1||r.length;r.splice(at,0,...DEFAULT.filter(t=>ADDED.includes(t.id)&&!r.some(x=>x.id===t.id)))}
+  return r};
+try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){days=s.days||{};if(s.tasks)tasks=migrate(s.tasks,s.v)}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({days,tasks,v:TV}))}catch(e){}};
 
 const pct=k=>{const d=days[k]||[];if(!tasks.length)return 0;return Math.round(100*tasks.filter(t=>d.includes(t.id)).length/tasks.length)};
 const avg=ks=>ks.length?Math.round(ks.reduce((a,k)=>a+pct(k),0)/ks.length):0;
@@ -267,7 +273,7 @@ async function saveDay(k){
 }
 async function saveTasks(){
   saveLocal();
-  if(col&&cfgLoaded)try{await col.doc("config").set({tasks})}catch(e){$("status").textContent="Could not save tasks to cloud."}
+  if(col&&cfgLoaded)try{await col.doc("config").set({tasks,v:TV})}catch(e){$("status").textContent="Could not save tasks to cloud."}
 }
 
 $("lists").addEventListener("change",e=>{
@@ -313,10 +319,11 @@ render();
       snap.docs.forEach(d=>{const v=d.data();if(d.id==="config")cfg=v;else if(d.id.startsWith("d-"))cloud[d.id.slice(2)]=[...(v.done||[])]});
       if(!snap.metadata?.fromCache){
         for(const k in days)if(!(k in cloud)&&days[k].length){cloud[k]=days[k];col.doc("d-"+k).set({done:days[k],pct:pct(k),date:k}).catch(()=>{})}
-        if(cfg?.tasks){tasks=migrate(cfg.tasks);if(JSON.stringify(tasks)!==JSON.stringify(cfg.tasks))saveTasks()}
-        cfgLoaded=true;days=cloud;
+        cfgLoaded=true;
+        if(cfg?.tasks){tasks=migrate(cfg.tasks,cfg.v);if(cfg.v!==TV)saveTasks()}
+        days=cloud;
         $("status").textContent="Synced to your account — open it on any device.";
-      }else{Object.assign(days,cloud);if(cfg?.tasks)tasks=migrate(cfg.tasks)}
+      }else{Object.assign(days,cloud);if(cfg?.tasks)tasks=migrate(cfg.tasks,cfg.v)}
       saveLocal();render();
     },err=>{clearTimeout(timer);$("status").textContent="Cloud sync unavailable; saving on this device."});
   }catch(e){clearTimeout(timer);$("status").textContent="Saving on this device only."}
