@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily life tracker</title>
-<meta name="claude:search" content="A personal daily habit and protein tracker with an animated sunrise sky that rises as you finish the day. Tick off morning routine, workout (push-ups, skipping) and protein meals; completed items strike through with a burst of confetti. Shows progress rings for the day, protein, week and month, an animated weekly bar chart and a monthly calendar heatmap, like a habit-streak app.">
+<meta name="claude:search" content="A personal daily habit and protein tracker with an animated sunrise sky that rises as you finish the day. Tick off morning routine, workouts, learning and protein meals; plan mobility and core exercises per weekday that repeat for two months; completed items strike through with a burst of confetti. Shows progress rings for the day, protein, week and month, an animated weekly bar chart and a monthly calendar heatmap, like a habit-streak app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -72,8 +72,8 @@ li.done .box svg{stroke-dashoffset:0}
 @keyframes pop{50%{transform:scale(1.3)}}
 .tm{color:var(--c,var(--vio));font-weight:600;width:6.6em;flex:none;font-size:14px}
 @media(max-width:480px){.tm{width:5.2em;font-size:13px}}
-.tx{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0% 2px;transition:background-size .4s,color .3s}
-li.done .tx{background-size:100% 2px;color:var(--mut)}
+.tx span{background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0% 2px;transition:background-size .4s,color .3s}
+li.done .tx span{background-size:100% 2px;color:var(--mut)}
 li.done{opacity:.8}
 .g{font-size:13px;font-weight:600;flex:none;padding:2px 9px;border-radius:20px;background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
 .x{background:none;color:var(--mut);min-height:36px;padding:0 10px}
@@ -102,6 +102,22 @@ form button{background:linear-gradient(90deg,var(--vio),#a24bff);color:#fff}
 .tips li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
 .tips b{color:var(--acc)}
 .note{font-size:13px;color:var(--mut)}
+li.sub{margin-left:26px;padding-block:7px;border-radius:12px}
+li.sub.none{padding:4px 0 12px;font-size:14px;color:var(--mut)}
+.none button{min-height:44px;padding:0 6px;background:none;color:var(--c,var(--vio));color:light-dark(#5636e0,#b3a0ff);text-decoration:underline}
+#plan{margin-top:24px;scroll-margin-top:16px}
+#pDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+#pDays button{padding:6px 0;background:var(--line);color:var(--ink);font-size:14px;line-height:1.25}
+#pDays button[aria-pressed=true]{background:var(--vio);color:#fff}
+#pDays small{display:block;font-weight:400;font-size:13px}
+#pList li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+#pList span{flex:1;overflow-wrap:anywhere}#pList small{display:block;color:var(--mut);font-size:13px}
+#pRenew{background:var(--line);color:var(--ink);margin-top:8px}
+#pForm{padding:0;box-shadow:none;flex-direction:column;align-items:stretch}
+#pForm textarea{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;resize:vertical}
+#pForm textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+#pForm .chk input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--vio)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 60px));background:linear-gradient(90deg,var(--vio),var(--acc));color:#fff;font-weight:600;padding:14px 22px;border-radius:40px;box-shadow:0 10px 30px #0005;transition:transform .5s cubic-bezier(.3,1.4,.5,1);z-index:9;text-align:center;max-width:calc(100% - 32px)}
 .toast.on{transform:translate(-50%,0)}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:8;width:100%;height:100%}
@@ -114,7 +130,7 @@ form button{background:linear-gradient(90deg,var(--vio),#a24bff);color:#fff}
 <div class="sun" id="sun" aria-hidden="true"></div>
 <div class="w">
 <h1>Daily life tracker</h1>
-<p>Routine, gym, push-ups, skipping and 100 g of protein a day. The sun rises as you finish your day.</p>
+<p>Routine, workouts, learning and 100 g of protein a day. The sun rises as you finish your day.</p>
 <div class="nav">
 <button id="prev" aria-label="Previous day">&larr;</button>
 <span id="dlabel"></span>
@@ -142,6 +158,17 @@ form button{background:linear-gradient(90deg,var(--vio),#a24bff);color:#fff}
 <button>Add</button>
 </form>
 <p class="note">Tasks you add appear on every day. Remove one with ✕ (tap twice).</p>
+<div class="panel" id="plan"><h2>Weekly mobility and core plan</h2>
+<p class="note">Pick a weekday and add its exercises. They show under the 7:30 AM session on that day, every week for 2 months.</p>
+<div id="pDays" role="group" aria-label="Weekday"></div>
+<ul id="pList"></ul>
+<button type="button" id="pRenew" hidden></button>
+<form id="pForm">
+<label for="pText" id="pLab"></label>
+<textarea id="pText" rows="4" placeholder="Cat-cow, 10 reps&#10;Plank, 3 x 45 sec&#10;Dead bug, 3 x 12"></textarea>
+<label class="chk"><input type="checkbox" id="pAll"> Add to every day of the week</label>
+<button>Add exercises</button>
+</form></div>
 </section>
 
 <section>
@@ -168,6 +195,7 @@ form button{background:linear-gradient(90deg,var(--vio),#a24bff);color:#fff}
 const DEFAULT=[
 {id:"wake",g:"Morning routine",t:"5:30–6:00 AM",x:"Wake up by 5:30 or 6:00 AM"},
 {id:"walk",g:"Morning routine",t:"6:30 AM",x:"Morning walk"},
+{id:"core",g:"Morning routine",t:"7:30–8:30 AM",x:"Mobility and core workout",since:"2026-12-26",plan:[]},
 {id:"gym",g:"Morning routine",t:"8:30 AM",x:"Gym"},
 {id:"pushups",g:"Workout",t:"Daily",x:"100 push-ups"},
 {id:"skips",g:"Workout",t:"Daily",x:"1000 skipping"},
@@ -176,9 +204,12 @@ const DEFAULT=[
 {id:"lunch",g:"Protein · 100 g",t:"Lunch",x:"Dal / rajma / chana + 1 cup curd",p:17},
 {id:"pdm",g:"Protein · 100 g",t:"Evening",x:"Peanut + dates + milk mixture",p:25},
 {id:"dinner",g:"Protein · 100 g",t:"Dinner",x:"100 g paneer or 50 g soya chunks or tofu",p:18},
-{id:"water",g:"Protein · 100 g",t:"All day",x:"3 litres of water"}
+{id:"water",g:"Protein · 100 g",t:"All day",x:"3 litres of water"},
+{id:"read",g:"Learning",t:"30 min",x:"Read a book",since:"2026-12-26"},
+{id:"ai",g:"Learning",t:"1 hr",x:"AI learning course",since:"2026-12-26"},
+{id:"interview",g:"Learning",t:"7:30–10:30 PM",x:"Interview preparation (3 hr)",since:"2026-12-26"}
 ];
-const COLORS={"Morning routine":"#6d4aff","Workout":"#e0115f","Protein · 100 g":"#ff6a2b","My tasks":"#18b27a"};
+const COLORS={"Morning routine":"#6d4aff","Workout":"#e0115f","Protein · 100 g":"#ff6a2b","Learning":"#1c8fe0","My tasks":"#18b27a"};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -190,14 +221,26 @@ const LS="dlt-v1";
 // v2: drop "Start work", add AM to routine times
 const FIX={wake:"5:30–6:00 AM",walk:"6:30 AM",gym:"8:30 AM"};
 // v3: add push-ups and skipping once (a later removal sticks)
-const TV=3,ADDED=["pushups","skips"];
+// v4: add the mobility/core slot and Learning once
+const TV=4,ADDED=["pushups","skips"];
 const migrate=(a,v)=>{let r=a.filter(t=>t.id!=="work").map(t=>FIX[t.id]&&!/AM|PM/i.test(t.t)?{...t,t:FIX[t.id]}:{...t});
   if((v|0)<3){const at=r.findIndex(t=>t.id==="gym")+1||r.length;r.splice(at,0,...DEFAULT.filter(t=>ADDED.includes(t.id)&&!r.some(x=>x.id===t.id)))}
+  if((v|0)<4){const get=i=>r.some(t=>t.id===i)?[]:DEFAULT.filter(t=>t.id===i);
+    r.splice(r.findIndex(t=>t.id==="walk")+1,0,...get("core"));r.push(...get("read"),...get("ai"),...get("interview"))}
   return r};
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){days=s.days||{};dayTs=s.dayTs||{};tasksTs=s.tasksTs||0;if(s.tasks)tasks=migrate(s.tasks,s.v)}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({days,dayTs,tasks,tasksTs,v:TV}))}catch(e){}};
 
-const pct=k=>{const d=days[k]||[];if(!tasks.length)return 0;return Math.round(100*tasks.filter(t=>d.includes(t.id)).length/tasks.length)};
+// a task counts only from the day it was added, so older scores stay as they were
+const tasksOn=k=>tasks.filter(t=>!t.since||t.since<=k);
+const pct=k=>{const d=days[k]||[],a=tasksOn(k);return a.length?Math.round(100*a.filter(t=>d.includes(t.id)).length/a.length):0};
+// weekly exercises live on the "core" task: {id,d:weekday 0-6,x,from,to}, dates inclusive
+const dateOf=k=>{const[a,b,c]=k.split("-").map(Number);return new Date(a,b-1,c,12)};
+const planOf=()=>tasks.find(t=>t.id==="core")?.plan||[];
+const exOn=k=>{const w=dateOf(k).getDay();return planOf().filter(e=>e.d===w&&e.from<=k&&k<=e.to)};
+const twoMonths=()=>{const n=new Date(),e=new Date(n.getFullYear(),n.getMonth()+3,0,12);if(n.getDate()<e.getDate())e.setDate(n.getDate());return key(e)};
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+let planD=sel.getDay(),planFor="";
 const avg=ks=>ks.length?Math.round(ks.reduce((a,k)=>a+pct(k),0)/ks.length):0;
 const C=163.4;
 const ring=(id,p)=>{$(id).style.strokeDashoffset=C*(1-Math.min(100,p)/100)};
@@ -210,23 +253,40 @@ function count(id,to,suf){
   requestAnimationFrame(step);
 }
 
+const BOX='<span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+function subList(k,done,c){
+  const ex=exOn(k);
+  if(!ex.length)return `<li class="sub none">No exercises for ${DAYS[dateOf(k).getDay()]} yet. <button type="button" data-goplan>Add them</button></li>`;
+  return ex.map(e=>{const on=done.includes(e.id);return `<li class="task sub ${on?"done":""}" data-li="${esc(e.id)}" style="--c:${c}"><label><input type="checkbox" data-ex="${esc(e.id)}" ${on?"checked":""}>${BOX}<span class="tx"><span>${esc(e.x)}</span></span></label></li>`}).join("");
+}
 function drawList(){
-  const k=key(sel),done=days[k]||[];
-  const groups=[...new Set(tasks.map(t=>t.g))];
+  const k=key(sel),done=days[k]||[],all=tasksOn(k);
+  const groups=[...new Set(all.map(t=>t.g))];
   let n=0;
-  $("lists").innerHTML=groups.map(g=>{const gt=tasks.filter(t=>t.g===g),dn=gt.filter(t=>done.includes(t.id)).length;
-    return `<h3>${esc(g)}<em data-grp="${esc(g)}">${dn}/${gt.length}</em></h3><ul>${gt.map(t=>{const on=done.includes(t.id);return `<li class="task ${on?"done":""}" data-li="${esc(t.id)}" style="--c:${COLORS[g]||"#18b27a"};animation-delay:${(n++)*.04}s"><label><input type="checkbox" data-id="${esc(t.id)}" ${on?"checked":""}><span class="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tm">${esc(t.t)}</span><span class="tx">${esc(t.x)}</span></label>${t.p?`<span class="g">${esc(t.p)} g</span>`:""}<button class="x" data-del="${esc(t.id)}" aria-label="Remove ${esc(t.x)}">✕</button></li>`}).join("")}</ul>`}).join("");
+  $("lists").innerHTML=groups.map(g=>{const gt=all.filter(t=>t.g===g),dn=gt.filter(t=>done.includes(t.id)).length,c=COLORS[g]||"#18b27a";
+    return `<h3>${esc(g)}<em data-grp="${esc(g)}">${dn}/${gt.length}</em></h3><ul>${gt.map(t=>{const on=done.includes(t.id);return `<li class="task ${on?"done":""}" data-li="${esc(t.id)}" style="--c:${c};animation-delay:${(n++)*.04}s"><label><input type="checkbox" data-id="${esc(t.id)}" ${on?"checked":""}>${BOX}<span class="tm">${esc(t.t)}</span><span class="tx"><span>${esc(t.x)}</span></span></label>${t.p?`<span class="g">${esc(t.p)} g</span>`:""}<button class="x" data-del="${esc(t.id)}" aria-label="Remove ${esc(t.x)}">✕</button></li>${t.id==="core"?subList(k,done,c):""}`}).join("")}</ul>`}).join("");
 }
 function patchList(){
-  const done=days[key(sel)]||[];
+  const k=key(sel),done=days[k]||[];
   document.querySelectorAll("[data-li]").forEach(li=>{const on=done.includes(li.dataset.li);li.classList.toggle("done",on);li.querySelector("input").checked=on});
-  document.querySelectorAll("[data-grp]").forEach(e=>{const gt=tasks.filter(t=>t.g===e.dataset.grp);e.textContent=gt.filter(t=>done.includes(t.id)).length+"/"+gt.length});
+  document.querySelectorAll("[data-grp]").forEach(e=>{const gt=tasksOn(k).filter(t=>t.g===e.dataset.grp);e.textContent=gt.filter(t=>done.includes(t.id)).length+"/"+gt.length});
+}
+const nice=k=>dateOf(k).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+function drawPlan(){
+  const today=key(new Date()),mine=planOf().filter(e=>e.d===planD&&!e.off);
+  $("pDays").innerHTML=[1,2,3,4,5,6,0].map(d=>{const n=planOf().filter(e=>e.d===d&&!e.off&&e.to>=today).length;return `<button type="button" data-pd="${d}" aria-pressed="${d===planD}">${DAYS[d].slice(0,3)}<small>${n||"–"}</small></button>`}).join("");
+  $("pList").innerHTML=mine.length?mine.map(e=>`<li><span>${esc(e.x)}<small>${e.to<today?"Ended ":"Every "+DAYS[planD]+" until "}${nice(e.to)}</small></span><button type="button" class="x" data-pdel="${esc(e.id)}" aria-label="Remove ${esc(e.x)}">✕</button></li>`).join(""):`<li class="note">Nothing planned for ${DAYS[planD]} yet.</li>`;
+  $("pRenew").hidden=!mine.some(e=>e.to<twoMonths());
+  $("pRenew").textContent=`Repeat ${DAYS[planD]} until ${nice(twoMonths())}`;
+  $("pLab").textContent=`Exercises for ${DAYS[planD]}, one per line`;
 }
 
 function render(){
   const k=key(sel),done=days[k]||[],today=key(new Date());
   $("dlabel").textContent=(k===today?"Today, ":"")+sel.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
-  const lk=k+"|"+tasks.map(t=>t.id).join();
+  const lk=k+"|"+tasksOn(k).map(t=>t.id).join()+"|"+exOn(k).map(e=>e.id).join();
+  if(planFor!==k){planFor=k;planD=sel.getDay()}
+  drawPlan();
   if(lk!==listKey){listKey=lk;drawList()}else patchList();
   const d=pct(k),pro=tasks.filter(t=>t.p&&done.includes(t.id)).reduce((a,t)=>a+ +t.p,0);
   count("sDay",d,"%");ring("rDay",d);
@@ -277,8 +337,11 @@ async function saveTasks(bump=true){
 }
 
 $("lists").addEventListener("change",e=>{
-  const id=e.target.dataset.id;if(!id)return;
-  const k=key(sel),d=new Set(days[k]||[]),was=pct(k);e.target.checked?d.add(id):d.delete(id);
+  const ex=e.target.dataset.ex,id=ex||e.target.dataset.id;if(!id)return;
+  const k=key(sel),d=new Set(days[k]||[]),was=pct(k),on=e.target.checked,set=(i,v)=>v?d.add(i):d.delete(i);set(id,on);
+  // the session is done when all its exercises are, and ticking the session ticks them all
+  if(ex)set("core",exOn(k).every(x=>d.has(x.id)));
+  else if(id==="core")exOn(k).forEach(x=>set(x.id,on));
   days[k]=[...d];render();saveDay(k);
   if(e.target.checked){
     const r=e.target.closest("li").querySelector(".box").getBoundingClientRect();
@@ -290,6 +353,7 @@ $("lists").addEventListener("change",e=>{
   }
 });
 $("lists").addEventListener("click",e=>{
+  if(e.target.closest("[data-goplan]")){$("plan").scrollIntoView({behavior:still?"auto":"smooth",block:"start"});$("pText").focus({preventScroll:true});return}
   const b=e.target.closest("[data-del]");if(!b)return;const id=b.dataset.del;
   if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Remove?";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="✕"}},3000);return}
   tasks=tasks.filter(t=>t.id!==id);render();saveTasks();
@@ -297,20 +361,43 @@ $("lists").addEventListener("click",e=>{
 $("add").addEventListener("submit",e=>{
   e.preventDefault();const x=$("nText").value.trim();if(!x)return;
   const p=parseInt($("nPro").value,10);
-  tasks.push({id:"c"+Date.now().toString(36),g:p>0?"Protein · 100 g":"My tasks",t:$("nTime").value.trim()||"Any time",x,p:p>0?p:undefined});
+  tasks.push({id:"c"+Date.now().toString(36),g:p>0?"Protein · 100 g":"My tasks",t:$("nTime").value.trim()||"Any time",x,since:key(new Date()),...(p>0?{p}:{})});
   $("nText").value=$("nTime").value=$("nPro").value="";render();saveTasks();toast("Task added");
 });
+/* weekly workout plan */
+function savePlan(plan){
+  if(!tasks.some(t=>t.id==="core"))tasks.splice(tasks.findIndex(t=>t.id==="walk")+1,0,{...DEFAULT.find(t=>t.id==="core"),since:key(new Date())});
+  tasks=tasks.map(t=>t.id==="core"?{...t,plan}:t);render();saveTasks();
+}
+$("pDays").addEventListener("click",e=>{const b=e.target.closest("[data-pd]");if(b){planD=+b.dataset.pd;drawPlan();$("pDays").querySelector(`[data-pd="${planD}"]`).focus()}});
+$("pForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const lines=$("pText").value.split("\n").map(x=>x.replace(/^\s*(?:[-*•]|\d+[.)])\s+/,"").trim()).filter(Boolean);
+  if(!lines.length){$("pText").focus();return}
+  const from=key(new Date()),to=twoMonths(),ds=$("pAll").checked?[1,2,3,4,5,6,0]:[planD],base=Date.now().toString(36);let n=0;
+  savePlan([...planOf(),...ds.flatMap(d=>lines.map(x=>({id:"w"+base+"-"+n++,d,x,from,to})))]);
+  $("pText").value="";$("pAll").checked=false;
+  toast((ds.length>1?"Added to every day":"Added to every "+DAYS[planD])+" until "+nice(to));
+});
+$("pList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-pdel]");if(!b)return;
+  if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Remove?";setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="✕"}},3000);return}
+  // keep it on days already past, stop it from today
+  const today=key(new Date()),y=key(addD(new Date(),-1));
+  savePlan(planOf().flatMap(x=>x.id!==b.dataset.pdel?[x]:x.from>=today?[]:[{...x,to:x.to<y?x.to:y,off:true}]));
+});
+$("pRenew").onclick=()=>{const to=twoMonths();savePlan(planOf().map(x=>x.d===planD&&!x.off?{...x,to}:x));toast(DAYS[planD]+" repeats until "+nice(to))};
 $("cal").addEventListener("click",e=>{const d=e.target.dataset?.day;if(d){const[a,b,c]=d.split("-").map(Number);sel=new Date(a,b-1,c,12);render()}});
 $("prev").onclick=()=>{sel=addD(sel,-1);render()};
 $("next").onclick=()=>{sel=addD(sel,1);render()};
 $("today").onclick=()=>{sel=new Date();sel.setHours(12,0,0,0);render()};
 render();
 
-/* Cloudflare sync (GitHub site). Data lives in a Cloudflare D1 database under a private sync code. */
+/* Cloudflare sync (GitHub site). Data lives in a Cloudflare D1 database. */
 const SYNC_URL="https://daily-tracker-sync.kumaran-v.workers.dev";
 const onClaude=!!window.claude;
 // One shared space for this tracker: every device reads and writes the same saved data.
-const code="kumaran-daily-tracker";let pushT=0,pulling=false;
+const code="kumaran-daily-tracker";let pushT=0,pulling=false,again=false;
 const syncOn=()=>!onClaude&&/^https:/.test(SYNC_URL);
 function syncUI(msg){
   if(onClaude)return;
@@ -324,14 +411,13 @@ async function api(method,body){
 const stamp=()=>new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 function push(){
   if(!syncOn())return;
-  clearTimeout(pushT);syncUI("Saving…");
-  pushT=setTimeout(async()=>{
-    try{await api("PUT",{days,dayTs,tasks,tasksTs,v:TV});syncUI("Saved to cloud at "+stamp()+".")}
-    catch(e){syncUI("Couldn't reach the cloud; saved on this phone and will retry.")}
-  },700);
+  clearTimeout(pushT);syncUI("Saving…");pushT=setTimeout(pull,700);
 }
+// Read the cloud copy, merge by newest change, and write back only if this device has something newer.
 async function pull(){
-  if(!syncOn()||pulling)return;pulling=true;
+  if(!syncOn())return;
+  if(pulling){again=true;return}
+  pulling=true;
   try{
     const c=await api("GET");let changed=false,newer=false;
     const cd=c.days||{},ct=c.dayTs||{};
@@ -340,12 +426,14 @@ async function pull(){
       if(k in cd&&(rt>lt||!(k in days))){days[k]=[...cd[k]];dayTs[k]=rt;changed=true}
       else if(k in days&&(lt>rt||!(k in cd)))newer=true;
     }
-    if(c.tasks&&(c.tasksTs||0)>=tasksTs&&(c.tasksTs||0)>0){tasks=migrate(c.tasks,c.v);tasksTs=c.tasksTs;changed=true}
+    if(c.tasks&&(c.tasksTs||0)>tasksTs){tasks=migrate(c.tasks,c.v);tasksTs=c.tasksTs;changed=true}
     else if(tasksTs>(c.tasksTs||0))newer=true;
     saveLocal();if(changed)render();
-    if(newer)push();else syncUI("Synced at "+stamp()+".");
-  }catch(e){syncUI("Couldn't reach the cloud; showing what's saved on this device.")}
+    if(newer){await api("PUT",{days,dayTs,tasks,tasksTs,v:TV});syncUI("Saved to cloud at "+stamp()+".")}
+    else syncUI("Synced at "+stamp()+".");
+  }catch(e){syncUI("Couldn't reach the cloud. Saved on this device; it will sync when you're back online.")}
   pulling=false;
+  if(again){again=false;pull()}
 }
 addEventListener("visibilitychange",()=>{if(!document.hidden)pull()});
 addEventListener("online",()=>pull());
