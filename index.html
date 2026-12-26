@@ -206,6 +206,7 @@ const DEFAULT=[
 {id:"dinner",g:"Protein · 100 g",t:"Dinner",x:"100 g paneer or 50 g soya chunks or tofu",p:18},
 {id:"water",g:"Protein · 100 g",t:"All day",x:"3 litres of water"},
 {id:"read",g:"Learning",t:"30 min",x:"Read a book",since:"2026-12-26"},
+{id:"english",g:"Learning",t:"30 min",x:"Learn English",since:"2026-12-26"},
 {id:"ai",g:"Learning",t:"1 hr",x:"AI learning course",since:"2026-12-26"},
 {id:"interview",g:"Learning",t:"7:30–10:30 PM",x:"Interview preparation (3 hr)",since:"2026-12-26"}
 ];
@@ -222,11 +223,13 @@ const LS="dlt-v1";
 const FIX={wake:"5:30–6:00 AM",walk:"6:30 AM",gym:"8:30 AM"};
 // v3: add push-ups and skipping once (a later removal sticks)
 // v4: add the mobility/core slot and Learning once
-const TV=4,ADDED=["pushups","skips"];
+// v5: add English once
+const TV=5,ADDED=["pushups","skips"];
 const migrate=(a,v)=>{let r=a.filter(t=>t.id!=="work").map(t=>FIX[t.id]&&!/AM|PM/i.test(t.t)?{...t,t:FIX[t.id]}:{...t});
   if((v|0)<3){const at=r.findIndex(t=>t.id==="gym")+1||r.length;r.splice(at,0,...DEFAULT.filter(t=>ADDED.includes(t.id)&&!r.some(x=>x.id===t.id)))}
   if((v|0)<4){const get=i=>r.some(t=>t.id===i)?[]:DEFAULT.filter(t=>t.id===i);
     r.splice(r.findIndex(t=>t.id==="walk")+1,0,...get("core"));r.push(...get("read"),...get("ai"),...get("interview"))}
+  if((v|0)<5&&!r.some(t=>t.id==="english")){const at=r.findIndex(t=>t.id==="read")+1||r.length;r.splice(at,0,...DEFAULT.filter(t=>t.id==="english"))}
   return r};
 try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){days=s.days||{};dayTs=s.dayTs||{};tasksTs=s.tasksTs||0;if(s.tasks)tasks=migrate(s.tasks,s.v)}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify({days,dayTs,tasks,tasksTs,v:TV}))}catch(e){}};
